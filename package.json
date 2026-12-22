@@ -1,0 +1,49 @@
+{
+  "name": "electronic-music-lab",
+  "version": "1.0.0",
+  "description": "A local-first electronic music learning studio for Windows",
+  "author": "Electronic Music Lab",
+  "private": true,
+  "type": "module",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "node scripts/build-electron.mjs && concurrently -k \"vite --host 127.0.0.1\" \"wait-on tcp:127.0.0.1:5173 && electron . --dev\"",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && node scripts/build-electron.mjs && vite build",
+    "test": "vitest run",
+    "test:desktop": "npm run build && node scripts/desktop-smoke.mjs",
+    "dist:win": "npm run build && electron-builder --win nsis portable",
+    "pack:win": "npm run build && electron-builder --win --dir"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tone": "^15.1.22",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "concurrently": "^9.2.1",
+    "electron": "^43.9.2",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.27.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.0",
+    "vitest": "^4.0.15",
+    "wait-on": "^9.0.3"
+  },
+  "build": {
+    "appId": "com.electronicmusiclab.desktop",
+    "productName": "Electronic Music Lab",
+    "directories": { "output": "release" },
+    "files": ["dist/**/*", "dist-electron/**/*", "build/icon.png", "package.json"],
+    "asar": true,
+    "win": { "target": ["nsis", "portable"], "icon": "build/icon.ico" },
+    "nsis": { "artifactName": "Electronic-Music-Lab-${version}-${arch}-zh-CN-Setup.${ext}", "installerLanguages": ["zh_CN"], "language": "2052", "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "deleteAppDataOnUninstall": false },
+    "portable": { "artifactName": "Electronic-Music-Lab-${version}-${arch}-zh-CN-Portable.${ext}" }
+  }
+}
